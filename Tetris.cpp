@@ -13,6 +13,8 @@ int nextB;           // Luu chi so khoi gach tiep theo
 int score = 0;       // Diem so hien tai cua nguoi choi
 int level = 1;       // Cap do hien tai
 int dropSpeed = 500; // Toc do roi (ms), giam dan khi len cap
+int ghostY = 0;         // Toa do y du kien cham day cua khoi gach
+bool showGhost = false; // Bat/tat ve bong gach
 
 char blocks[28][4][4] = {
     // --- GOC 0 DO (0 -> 6) ---
@@ -72,6 +74,7 @@ void drawUI(); // Ve giao dien diem so, khoi tiep theo ben canh bang
 void pauseGame(); // Tam dung tro choi khi nhan phim Pause
 void showMenu(); // Hien thi man hinh Menu bat dau game
 void showGameOver(); // Hien thi man hinh ket thuc va bao tong diem
+int getGhostY();
 
 int main()
 {
@@ -93,6 +96,7 @@ int main()
         if (canMove(0, 1)) {
             y++;
         } else {
+            showGhost = false;
             block2Board();
             removeLine();
             spawnBlock();
@@ -102,11 +106,13 @@ int main()
             }
         }
 
+        ghostY = getGhostY();
+        showGhost = true;
         block2Board();
         draw();
         drawUI();
         _sleep(dropSpeed);
-        }
+    }
     return 0;
 }
 
@@ -159,9 +165,24 @@ void draw(){
 // va in toan bo mang board ra cua so Console.
 // Su dung de: Cap nhat hinh anh bang game sau moi khung hinh hoac khi co hang bi xoa.
     gotoXY(0, 0);
-
-    for (int i = 0 ; i < H ; i++, cout<<endl)
-        for (int j = 0 ; j < W ; j++) cout<<board[i][j];
+    for (int i = 0; i < H; i++) {
+        for (int j = 0; j < W; j++) {
+            char ch = board[i][j];
+            if (ch == ' ' && showGhost) {
+                int bi = i - ghostY;
+                int bj = j - x;
+                if (bi >= 0 && bi < 4 && bj >= 0 && bj < 4 && blocks[b][bi][bj] != ' ') {
+                    setColor(8);
+                    cout << '.';
+                    continue;
+                }
+            }
+            setColor(getBlockColor(ch));
+            cout << ch;
+        }
+        cout << endl;
+    }
+    setColor(7);
 }
 void removeLine(){
 // Chuc nang: Quet tu day len dinh bang board de tim cac hang da duoc lap day gach,
@@ -409,3 +430,11 @@ void showGameOver() {
     while (c != 'q' && c != 'Q')
         c = getch();
  }
+
+ int getGhostY() {
+    int dy = 0;
+    while (canMove(0, dy + 1)) {
+        dy++;
+    }
+    return y + dy;
+}
