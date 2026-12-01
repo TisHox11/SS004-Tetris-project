@@ -2,6 +2,7 @@
 #include <conio.h>
 #include <ctime>
 #include <windows.h>
+#include <fstream>
 
 using namespace std;
 #define H 20
@@ -13,6 +14,8 @@ int nextB;           // Luu chi so khoi gach tiep theo
 int score = 0;       // Diem so hien tai cua nguoi choi
 int level = 1;       // Cap do hien tai
 int dropSpeed = 500; // Toc do roi (ms), giam dan khi len cap
+int highScore = 0;        // Ky luc diem cao nhat
+bool isNewRecord = false; // Danh dau van choi vua pha ky luc
 
 char blocks[28][4][4] = {
     // --- GOC 0 DO (0 -> 6) ---
@@ -72,6 +75,8 @@ void drawUI(); // Ve giao dien diem so, khoi tiep theo ben canh bang
 void pauseGame(); // Tam dung tro choi khi nhan phim Pause
 void showMenu(); // Hien thi man hinh Menu bat dau game
 void showGameOver(); // Hien thi man hinh ket thuc va bao tong diem
+void loadHighScore(); // Doc diem cao nhat tu file highscore.txt
+void saveHighScore(); // Luu diem cao nhat vao file highscore.txt
 
 int main()
 {
@@ -154,7 +159,7 @@ void initBoard(){
             if (i == 0 || i == H-1 || j ==0 || j == W-1) board[i][j] = '#';
             else board[i][j] = ' ';
 }
-void draw(){
+void draw(){  
 // Chuc nang: Dua con tro man hinh ve goc tren cung ben trai (0, 0) bang gotoXY()
 // va in toan bo mang board ra cua so Console.
 // Su dung de: Cap nhat hinh anh bang game sau moi khung hinh hoac khi co hang bi xoa.
@@ -218,6 +223,8 @@ void initGame() {
     dropSpeed = 500;
     nextB = rand() % 7;
     hideCursor();
+    isNewRecord = false;
+    loadHighScore();
     initBoard();
     system("cls");
 }
@@ -298,6 +305,11 @@ void updateScoreAndLevel(int linesCount) {
         default: bonus = 800; break;
     }
     score += bonus;
+    if (score > highScore) {
+        highScore = score;
+        isNewRecord = true;
+        saveHighScore();
+    }
     level = 1 + (score / 500);
     dropSpeed = 500 - (level - 1) * 50;
     if (dropSpeed < 100) dropSpeed = 100;
@@ -405,3 +417,21 @@ void showGameOver() {
     while (c != 'q' && c != 'Q')
         c = getch();
  }
+ 
+ void loadHighScore() {
+    ifstream inFile("highscore.txt");
+    if (inFile.is_open()) {
+        inFile >> highScore;
+        inFile.close();
+    } else {
+        highScore = 0;
+    }
+}
+
+void saveHighScore() {
+    ofstream outFile("highscore.txt");
+    if (outFile.is_open()) {
+        outFile << highScore;
+        outFile.close();
+    }
+}
