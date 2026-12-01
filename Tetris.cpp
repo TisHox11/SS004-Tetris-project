@@ -76,12 +76,12 @@ bool isGameOver(); // Kiem tra dieu kien ket thuc game (thua cuoc)
 void drawUI(); // Ve giao dien diem so, khoi tiep theo ben canh bang
 void pauseGame(); // Tam dung tro choi khi nhan phim Pause
 void showMenu(); // Hien thi man hinh Menu bat dau game
-void showGameOver(); // Hien thi man hinh ket thuc va bao tong diem
 void setColor(int color);          // Doi mau chu tren man hinh Console
 int getBlockColor(char blockChar); // Lay ma mau tuong ung voi ky tu khoi gach
 int getGhostY();
 void loadHighScore(); // Doc diem cao nhat tu file highscore.txt
 void saveHighScore(); // Luu diem cao nhat vao file highscore.txt
+bool showGameOver(); // Hien thi man hinh ket thuc, tra ve true neu choi lai
 
 int main()
 {
@@ -89,59 +89,64 @@ int main()
 // dieu phoi vong lap chinh cua game (xu ly phim, roi gach, kiem tra va cham, ve man hinh).
     srand(time(0));
     showMenu();
-    initGame();
-    spawnBlock();
 
-    bool isRunning = true;
-    int elapsed = 0;
-    const int frameDelay = 30; // Chu ky quet phim 30ms
+    bool playAgain = true;
+    while (playAgain) {
+        playAgain = false;
+        initGame();
+        spawnBlock();
 
-    ghostY = getGhostY();
-    showGhost = true;
-    block2Board();
-    draw();
-    drawUI();
+        bool isRunning = true;
+        int elapsed = 0;
+        const int frameDelay = 30; // Chu ky quet phim 30ms
 
-    while (isRunning) {
-        bool needRedraw = false;
+        ghostY = getGhostY();
+        showGhost = true;
+        block2Board();
+        draw();
+        drawUI();
 
-        if (kbhit()) {
-            boardDelBlock();
-            handleInput(isRunning);
-            if (!isRunning) break;
-            ghostY = getGhostY();
-            showGhost = true;
-            block2Board();
-            needRedraw = true;
-        }
+        while (isRunning) {
+            bool needRedraw = false;
 
-        elapsed += frameDelay;
-        if (elapsed >= dropSpeed) {
-            elapsed = 0;
-            boardDelBlock();
-            if (canMove(0, 1)) {
-                y++;
-            } else {
-                showGhost = false;
+            if (kbhit()) {
+                boardDelBlock();
+                handleInput(isRunning);
+                if (!isRunning) break;
+                ghostY = getGhostY();
+                showGhost = true;
                 block2Board();
-                removeLine();
-                spawnBlock();
-                if (isGameOver()) {
-                    showGameOver();
-                    break;
-                }
+                needRedraw = true;
             }
-            ghostY = getGhostY();
-            showGhost = true;
-            block2Board();
-            needRedraw = true;
-        }
 
-        if (needRedraw) {
-            draw();
-            drawUI();
+            elapsed += frameDelay;
+            if (elapsed >= dropSpeed) {
+                elapsed = 0;
+                boardDelBlock();
+                if (canMove(0, 1)) {
+                    y++;
+                } else {
+                    showGhost = false;
+                    block2Board();
+                    removeLine();
+                    spawnBlock();
+                    if (isGameOver()) {
+                        playAgain = showGameOver();
+                        break;
+                    }
+                }
+                ghostY = getGhostY();
+                showGhost = true;
+                block2Board();
+                needRedraw = true;
+            }
+
+            if (needRedraw) {
+                draw();
+                drawUI();
+            }
+            Sleep(frameDelay);
         }
-        Sleep(frameDelay);
     }
     return 0;
 }
@@ -333,7 +338,15 @@ void handleInput(bool &isRunning) {
 // - Phim 'p': Goi ham pauseGame() de tam dung.
 // - Phim 'q': Gan isRunning = false de thoat game.
 // Su dung de: Tach toan bo thao tac dieu khien cua nguoi choi thanh mot ham doc lap.
-    char c = getch();
+    int c = getch();
+    if (c == 0 || c == 224) {
+        int arrow = getch();
+        if (arrow == 75 && canMove(-1, 0)) x--;       // Mui ten Trai
+        else if (arrow == 77 && canMove(1, 0)) x++;   // Mui ten Phai
+        else if (arrow == 80 && canMove(0, 1)) y++;   // Mui ten Xuong
+        else if (arrow == 72) rotateBlock();          // Mui ten Len
+        return;
+    }
     if ((c == 'a' || c == 'A') && canMove(-1, 0)) x--;
     else if ((c == 'd' || c == 'D') && canMove(1, 0)) x++;
     else if ((c == 'x' || c == 'X') && canMove(0, 1)) y++;
@@ -407,11 +420,11 @@ void drawUI() {
     gotoXY(uiX, 12);
     cout << "--- DIEU KHIEN ---";
     gotoXY(uiX, 13);
-    cout << "A / D : Sang Trai / Phai";
+    cout << "A/D | <- -> : Trai / Phai";
     gotoXY(uiX, 14);
-    cout << "W     : Xoay khoi gach";
+    cout << "W   | ^     : Xoay gach";
     gotoXY(uiX, 15);
-    cout << "X     : Roi nhanh 1 o";
+    cout << "X   | v     : Roi nhanh 1 o";
     gotoXY(uiX, 16);
     cout << "Space : Roi cham day";
     gotoXY(uiX, 17);
@@ -446,9 +459,9 @@ void showMenu() {
     cout << "   Phat trien dua tren code mau Thay Toan   " << endl;
     cout << "============================================" << endl << endl;
     cout << "HUONG DAN DIEU KHIEN:" << endl;
-    cout << "  - Phim A / D : Di chuyen sang Trai / Phai" << endl;
-    cout << "  - Phim W     : Xoay khoi gach 90 do" << endl;
-    cout << "  - Phim X     : Ha nhanh khoi gach 1 o" << endl;
+    cout << "  - Phim A / D (hoac <- / ->) : Di chuyen sang Trai / Phai" << endl;
+    cout << "  - Phim W     (hoac ^)       : Xoay khoi gach 90 do" << endl;
+    cout << "  - Phim X     (hoac v)       : Ha nhanh khoi gach 1 o" << endl;
     cout << "  - Phim Space : Roi thang xuong day (Hard Drop)" << endl;
     cout << "  - Phim P     : Tam dung tro choi" << endl;
     cout << "  - Phim Q     : Thoat tro choi" << endl << endl;
@@ -458,7 +471,7 @@ void showMenu() {
     system("cls");
 }
 
-void showGameOver() {
+bool showGameOver() {
 // Chuc nang: Hien thi thong bao KET THUC TRO CHOI, in ra tong diem cuoi cung
 // cua nguoi choi va cho nhan phim truoc khi dong chuong trinh.
 // Su dung de: Goi khi ham isGameOver() tra ve gia tri true.
@@ -474,10 +487,12 @@ void showGameOver() {
     }
     cout << endl;
     cout << "============================================" << endl;
-    cout << ">> Nhan phim Q de dong chuong trinh... ";
-    char c = getch();
-    while (c != 'q' && c != 'Q')
-        c = getch();
+    cout << ">> Nhan R de choi lai | Nhan Q de thoat... ";
+    while (true) {
+        char c = getch();
+        if (c == 'r' || c == 'R') return true;
+        if (c == 'q' || c == 'Q') return false;
+    }
  }
 
  void setColor(int color) {
