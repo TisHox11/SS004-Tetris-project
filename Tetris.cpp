@@ -180,9 +180,14 @@ void draw(){
 // va in toan bo mang board ra cua so Console.
 // Su dung de: Cap nhat hinh anh bang game sau moi khung hinh hoac khi co hang bi xoa.
     gotoXY(0, 0);
-
-    for (int i = 0 ; i < H ; i++, cout<<endl)
-        for (int j = 0 ; j < W ; j++) cout<<board[i][j];
+    for (int i = 0; i < H; i++) {
+        for (int j = 0; j < W; j++) {
+            setColor(getBlockColor(board[i][j]));
+            cout << board[i][j];
+        }
+        cout << endl;
+    }
+    setColor(7);
 }
 void removeLine(){
 // Chuc nang: Quet tu day len dinh bang board de tim cac hang da duoc lap day gach,
@@ -338,21 +343,22 @@ void drawUI() {
 // va danh sach cac phim tat huong dan nguoi choi.
 // Su dung de: Goi ngay sau ham draw() o cuoi moi vong lap.
     int uiX = W + 4;
+    setColor(11);
     gotoXY(uiX, 1);
     cout << "=== TETRIS GAME ===";
-    gotoXY(uiX, 3);
-    cout << "Diem so (Score): " << score << "    ";
-    gotoXY(uiX, 4);
-    cout << "Cap do  (Level): " << level << "    ";
+    setColor(7);
 
     gotoXY(uiX, 6);
     cout << "Khoi tiep theo (Next):";
     for (int i = 0; i < 4; i++) {
         gotoXY(uiX + 2, 7 + i);
+        setColor(7);
         cout << "[ ";
         for (int j = 0; j < 4; j++) {
+            setColor(getBlockColor(blocks[nextB][i][j]));
             cout << blocks[nextB][i][j];
         }
+        setColor(7);
         cout << " ]";
     }
 
