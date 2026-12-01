@@ -8,16 +8,19 @@ Dự án trò chơi **Tetris** chạy trên giao diện Console Windows bằng n
 * **Cơ chế gạch chuẩn xác:** Đầy đủ 7 khối gạch cổ điển (`I`, `O`, `T`, `S`, `Z`, `J`, `L`) với 4 góc xoay ($0^\circ, 90^\circ, 180^\circ, 270^\circ$), hỗ trợ rơi nhanh từng ô và rơi thẳng chạm đáy (*Hard Drop*).
 * **Hệ thống điểm & độ khó tự động:** Cộng điểm thưởng theo combo số hàng xóa được cùng lúc, tự động tăng cấp độ (*Level*) và tăng tốc độ rơi khi đạt mốc điểm.
 * **Giao diện trực quan:** Có màn hình chờ (*Start Menu*), bảng thông tin bên cạnh bàn cờ hiển thị Điểm, Cấp độ, Khối gạch tiếp theo (*Next Block*), tính năng Tạm dừng (*Pause*) và màn hình Kết thúc (*Game Over*).
+* **Trải nghiệm nâng cao:** Mỗi loại khối gạch có màu sắc riêng biệt, hỗ trợ xoay sát tường (*Wall-Kick*) và hiển thị bóng dự đoán vị trí chạm đáy (*Ghost Piece*).
+* **Lưu kỷ lục & Chơi lại nhanh:** Tự động lưu điểm cao nhất (*High Score*) vào tệp `highscore.txt` và cho phép bắt đầu ván mới ngay tại màn hình *Game Over*.
 
 ## Phím điều khiển
 
 | Phím bấm | Chức năng |
 | :--- | :--- |
-| **`A`** / **`D`** | Di chuyển khối gạch sang Trái / Phải |
-| **`W`** | Xoay khối gạch $90^\circ$ |
-| **`X`** | Hạ nhanh khối gạch xuống 1 ô (*Soft Drop*) |
+| **`A`** / **`D`** hoặc **`←`** / **`→`** | Di chuyển khối gạch sang Trái / Phải |
+| **`W`** hoặc **`↑`** | Xoay khối gạch $90^\circ$ (có hỗ trợ *Wall-Kick*) |
+| **`X`** hoặc **`↓`** | Hạ nhanh khối gạch xuống 1 ô (*Soft Drop*) |
 | **`Space`** | Hạ khối gạch rơi thẳng chạm đáy (*Hard Drop*) |
 | **`P`** | Tạm dừng / Tiếp tục trò chơi (*Pause*) |
+| **`R`** | Chơi lại ván mới (tại màn hình *Game Over*) |
 | **`Q`** | Thoát trò chơi |
 
 ## Quy trình phát triển (4-Stage Pipeline)
