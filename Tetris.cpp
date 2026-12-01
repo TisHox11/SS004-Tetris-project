@@ -72,12 +72,14 @@ void drawUI(); // Ve giao dien diem so, khoi tiep theo ben canh bang
 void pauseGame(); // Tam dung tro choi khi nhan phim Pause
 void showMenu(); // Hien thi man hinh Menu bat dau game
 void showGameOver(); // Hien thi man hinh ket thuc va bao tong diem
+void setColor(int color);          // Doi mau chu tren man hinh Console
+int getBlockColor(char blockChar); // Lay ma mau tuong ung voi ky tu khoi gach
 
 int main()
 {
 // Chuc nang: Khoi tao bo sinh so ngau nhien, hien thi menu, thiet lap van choi va
 // dieu phoi vong lap chinh cua game (xu ly phim, roi gach, kiem tra va cham, ve man hinh).
-srand(time(0));
+    srand(time(0));
     showMenu();
     initGame();
     spawnBlock();
@@ -424,3 +426,21 @@ void showGameOver() {
     while (c != 'q' && c != 'Q')
         c = getch();
  }
+
+ void setColor(int color) {
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+}
+
+int getBlockColor(char blockChar) {
+    switch (blockChar) {
+        case 'I': return 11; // Xanh Cyan
+        case 'O': return 14; // Vang
+        case 'T': return 13; // Tim
+        case 'S': return 10; // Xanh la
+        case 'Z': return 12; // Do
+        case 'J': return 9;  // Xanh lam
+        case 'L': return 6;  // Cam/Nau vang
+        case '#': return 8;  // Xam (tuong bao)
+        default:  return 7;  // Trang mac dinh
+    }
+}
