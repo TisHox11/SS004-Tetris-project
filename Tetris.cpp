@@ -335,6 +335,8 @@ void drawUI() {
     cout << "Diem so (Score): " << score << "    ";
     gotoXY(uiX, 4);
     cout << "Cap do  (Level): " << level << "    ";
+    gotoXY(uiX, 5);
+    cout << "Ky luc  (Best) : " << highScore << "    ";
 
     gotoXY(uiX, 6);
     cout << "Khoi tiep theo (Next):";
@@ -410,7 +412,12 @@ void showGameOver() {
     cout << "        KET THUC TRO CHOI (GAME OVER)       " << endl;
     cout << "============================================" << endl << endl;
     cout << "  -> Tong diem dat duoc : " << score << endl;
-    cout << "  -> Cap do dat duoc    : " << level << endl << endl;
+    cout << "  -> Cap do dat duoc    : " << level << endl;
+    cout << "  -> Ky luc cao nhat    : " << highScore << endl;
+    if (isNewRecord) {
+        cout << "  *** CHUC MUNG! BAN DA PHA KY LUC MOI! ***" << endl;
+    }
+    cout << endl;
     cout << "============================================" << endl;
     cout << ">> Nhan phim Q de dong chuong trinh... ";
     char c = getch();
