@@ -77,36 +77,55 @@ int main()
 {
 // Chuc nang: Khoi tao bo sinh so ngau nhien, hien thi menu, thiet lap van choi va
 // dieu phoi vong lap chinh cua game (xu ly phim, roi gach, kiem tra va cham, ve man hinh).
-    srand(time(0));
+srand(time(0));
     showMenu();
     initGame();
     spawnBlock();
 
     bool isRunning = true;
+    int elapsed = 0;
+    const int frameDelay = 30; // Chu ky quet phim 30ms
+
+    block2Board();
+    draw();
+    drawUI();
+
     while (isRunning) {
-        boardDelBlock();
+        bool needRedraw = false;
 
         if (kbhit()) {
+            boardDelBlock();
             handleInput(isRunning);
-        }
-
-        if (canMove(0, 1)) {
-            y++;
-        } else {
+            if (!isRunning) break;
             block2Board();
-            removeLine();
-            spawnBlock();
-            if (isGameOver()) {
-                showGameOver();
-                break;
-            }
+            needRedraw = true;
         }
 
-        block2Board();
-        draw();
-        drawUI();
-        _sleep(dropSpeed);
+        elapsed += frameDelay;
+        if (elapsed >= dropSpeed) {
+            elapsed = 0;
+            boardDelBlock();
+            if (canMove(0, 1)) {
+                y++;
+            } else {
+                block2Board();
+                removeLine();
+                spawnBlock();
+                if (isGameOver()) {
+                    showGameOver();
+                    break;
+                }
+            }
+            block2Board();
+            needRedraw = true;
         }
+
+        if (needRedraw) {
+            draw();
+            drawUI();
+        }
+        Sleep(frameDelay);
+    }
     return 0;
 }
 
@@ -120,7 +139,7 @@ bool canMove(int dx, int dy){
             if (blocks[b][i][j] != ' ') {
                 int xt = x + j + dx;
                 int yt = y + i + dy;
-                if (xt < 1 || xt >= W-1 || yt >= H-1 ) return false;
+                if (xt < 1 || xt >= W - 1 || yt < 1 || yt >= H - 1) return false;
                 if (board[yt][xt] != ' ') return false;
             }
     return true;
@@ -183,7 +202,7 @@ void removeLine(){
             i++;
             draw();
             drawUI();
-            _sleep(200);
+            Sleep(200);
         }
     }
     if (linesCount > 0) {
