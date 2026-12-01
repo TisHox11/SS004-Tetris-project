@@ -276,7 +276,15 @@ void handleInput(bool &isRunning) {
 // - Phim 'p': Goi ham pauseGame() de tam dung.
 // - Phim 'q': Gan isRunning = false de thoat game.
 // Su dung de: Tach toan bo thao tac dieu khien cua nguoi choi thanh mot ham doc lap.
-    char c = getch();
+    int c = getch();
+    if (c == 0 || c == 224) {
+        int arrow = getch();
+        if (arrow == 75 && canMove(-1, 0)) x--;       // Mui ten Trai
+        else if (arrow == 77 && canMove(1, 0)) x++;   // Mui ten Phai
+        else if (arrow == 80 && canMove(0, 1)) y++;   // Mui ten Xuong
+        else if (arrow == 72) rotateBlock();          // Mui ten Len
+        return;
+    }
     if ((c == 'a' || c == 'A') && canMove(-1, 0)) x--;
     else if ((c == 'd' || c == 'D') && canMove(1, 0)) x++;
     else if ((c == 'x' || c == 'X') && canMove(0, 1)) y++;
@@ -338,11 +346,11 @@ void drawUI() {
     gotoXY(uiX, 12);
     cout << "--- DIEU KHIEN ---";
     gotoXY(uiX, 13);
-    cout << "A / D : Sang Trai / Phai";
+    cout << "A/D | <- -> : Trai / Phai";
     gotoXY(uiX, 14);
-    cout << "W     : Xoay khoi gach";
+    cout << "W   | ^     : Xoay gach";
     gotoXY(uiX, 15);
-    cout << "X     : Roi nhanh 1 o";
+    cout << "X   | v     : Roi nhanh 1 o";
     gotoXY(uiX, 16);
     cout << "Space : Roi cham day";
     gotoXY(uiX, 17);
@@ -377,9 +385,9 @@ void showMenu() {
     cout << "   Phat trien dua tren code mau Thay Toan   " << endl;
     cout << "============================================" << endl << endl;
     cout << "HUONG DAN DIEU KHIEN:" << endl;
-    cout << "  - Phim A / D : Di chuyen sang Trai / Phai" << endl;
-    cout << "  - Phim W     : Xoay khoi gach 90 do" << endl;
-    cout << "  - Phim X     : Ha nhanh khoi gach 1 o" << endl;
+    cout << "  - Phim A / D (hoac <- / ->) : Di chuyen sang Trai / Phai" << endl;
+    cout << "  - Phim W     (hoac ^)       : Xoay khoi gach 90 do" << endl;
+    cout << "  - Phim X     (hoac v)       : Ha nhanh khoi gach 1 o" << endl;
     cout << "  - Phim Space : Roi thang xuong day (Hard Drop)" << endl;
     cout << "  - Phim P     : Tam dung tro choi" << endl;
     cout << "  - Phim Q     : Thoat tro choi" << endl << endl;
