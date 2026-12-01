@@ -77,36 +77,55 @@ int main()
 {
 // Chuc nang: Khoi tao bo sinh so ngau nhien, hien thi menu, thiet lap van choi va
 // dieu phoi vong lap chinh cua game (xu ly phim, roi gach, kiem tra va cham, ve man hinh).
-    srand(time(0));
+srand(time(0));
     showMenu();
     initGame();
     spawnBlock();
 
     bool isRunning = true;
+    int elapsed = 0;
+    const int frameDelay = 30; // Chu ky quet phim 30ms
+
+    block2Board();
+    draw();
+    drawUI();
+
     while (isRunning) {
-        boardDelBlock();
+        bool needRedraw = false;
 
         if (kbhit()) {
+            boardDelBlock();
             handleInput(isRunning);
-        }
-
-        if (canMove(0, 1)) {
-            y++;
-        } else {
+            if (!isRunning) break;
             block2Board();
-            removeLine();
-            spawnBlock();
-            if (isGameOver()) {
-                showGameOver();
-                break;
-            }
+            needRedraw = true;
         }
 
-        block2Board();
-        draw();
-        drawUI();
-        Sleep(dropSpeed);
+        elapsed += frameDelay;
+        if (elapsed >= dropSpeed) {
+            elapsed = 0;
+            boardDelBlock();
+            if (canMove(0, 1)) {
+                y++;
+            } else {
+                block2Board();
+                removeLine();
+                spawnBlock();
+                if (isGameOver()) {
+                    showGameOver();
+                    break;
+                }
+            }
+            block2Board();
+            needRedraw = true;
         }
+
+        if (needRedraw) {
+            draw();
+            drawUI();
+        }
+        Sleep(frameDelay);
+    }
     return 0;
 }
 
