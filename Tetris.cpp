@@ -62,7 +62,7 @@ void gotoXY(int posX, int posY); // Dua con tro man hinh den toa do (posX,posY)
 void hideCursor(); // An con tro nhap nhay tren man hinh console
 void initGame(); // Khoi tao thong so ban dau cua van choi
 void spawnBlock(); // Sinh khoi gach moi tai dinh man hinh
-bool canRotate(int newBlockIndex); // Kiem tra khoi gach co xoay sang trang thai moi duoc khong
+bool canRotate(int newBlockIndex, int offsetX = 0); // Kiem tra khoi gach co xoay sang trang thai moi duoc khong
 void rotateBlock(); // Thuc hien xoay khoi gach khi nhan phim
 void hardDrop(); // Ha khoi gach roi cham day ngay lap tuc
 void handleInput(bool &isRunning); // Xu ly toan bo su kien nhan phim tu nguoi choi
@@ -232,14 +232,14 @@ void spawnBlock() {
     nextB = rand() % 7;
 }
 
-bool canRotate(int newBlockIndex) {
+bool canRotate(int newBlockIndex, int offsetX) {
 // Chuc nang: Kiem tra xem tai vi tri (x, y) hien tai, neu thay doi hinh dang khoi gach
 // sang trang thai xoay moi (newBlockIndex) thi co bi vuot bien hoac cham gach cu khong.
 // Su dung de: Lam dieu kien kiem tra an toan ben trong ham rotateBlock().
     for (int i = 0; i < 4; i++)
         for (int j = 0; j < 4; j++)
             if (blocks[newBlockIndex][i][j] != ' ') {
-                int xt = x + j;
+                int xt = x + j + offsetX;
                 int yt = y + i;
                 if (xt < 1 || xt >= W - 1 || yt < 1 || yt >= H - 1) return false;
                 if (board[yt][xt] != ' ') return false;
@@ -252,11 +252,15 @@ void rotateBlock() {
 // goi ham canRotate() de kiem tra, neu hop le thi cap nhat bien b sang hinh dang moi.
 // Su dung de: Goi khi nguoi choi nhan phim xoay gach (vi du phim 'w').
     int newBlockIndex = (b + 7) % 28;
-    if (canRotate(newBlockIndex)) {
-        b = newBlockIndex;
+    int kicks[] = {0, -1, 1, -2, 2}; // Thu xoay tai cho, roi dich trai/phai 1-2 o
+    for (int k = 0; k < 5; k++) {
+        if (canRotate(newBlockIndex, kicks[k])) {
+            x += kicks[k];
+            b = newBlockIndex;
+            return;
+        }
     }
 }
-
 void hardDrop() {
 // Chuc nang: Su dung vong lap kiem tra canMove(0, 1) lien tuc de tang tung do y
 // cho den khi khoi gach cham sat be mat thap nhat co the ngay trong 1 nhip.
