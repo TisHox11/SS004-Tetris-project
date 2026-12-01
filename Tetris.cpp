@@ -72,12 +72,14 @@ void drawUI(); // Ve giao dien diem so, khoi tiep theo ben canh bang
 void pauseGame(); // Tam dung tro choi khi nhan phim Pause
 void showMenu(); // Hien thi man hinh Menu bat dau game
 void showGameOver(); // Hien thi man hinh ket thuc va bao tong diem
+void setColor(int color);          // Doi mau chu tren man hinh Console
+int getBlockColor(char blockChar); // Lay ma mau tuong ung voi ky tu khoi gach
 
 int main()
 {
 // Chuc nang: Khoi tao bo sinh so ngau nhien, hien thi menu, thiet lap van choi va
 // dieu phoi vong lap chinh cua game (xu ly phim, roi gach, kiem tra va cham, ve man hinh).
-srand(time(0));
+    srand(time(0));
     showMenu();
     initGame();
     spawnBlock();
@@ -178,9 +180,14 @@ void draw(){
 // va in toan bo mang board ra cua so Console.
 // Su dung de: Cap nhat hinh anh bang game sau moi khung hinh hoac khi co hang bi xoa.
     gotoXY(0, 0);
-
-    for (int i = 0 ; i < H ; i++, cout<<endl)
-        for (int j = 0 ; j < W ; j++) cout<<board[i][j];
+    for (int i = 0; i < H; i++) {
+        for (int j = 0; j < W; j++) {
+            setColor(getBlockColor(board[i][j]));
+            cout << board[i][j];
+        }
+        cout << endl;
+    }
+    setColor(7);
 }
 void removeLine(){
 // Chuc nang: Quet tu day len dinh bang board de tim cac hang da duoc lap day gach,
@@ -336,21 +343,22 @@ void drawUI() {
 // va danh sach cac phim tat huong dan nguoi choi.
 // Su dung de: Goi ngay sau ham draw() o cuoi moi vong lap.
     int uiX = W + 4;
+    setColor(11);
     gotoXY(uiX, 1);
     cout << "=== TETRIS GAME ===";
-    gotoXY(uiX, 3);
-    cout << "Diem so (Score): " << score << "    ";
-    gotoXY(uiX, 4);
-    cout << "Cap do  (Level): " << level << "    ";
+    setColor(7);
 
     gotoXY(uiX, 6);
     cout << "Khoi tiep theo (Next):";
     for (int i = 0; i < 4; i++) {
         gotoXY(uiX + 2, 7 + i);
+        setColor(7);
         cout << "[ ";
         for (int j = 0; j < 4; j++) {
+            setColor(getBlockColor(blocks[nextB][i][j]));
             cout << blocks[nextB][i][j];
         }
+        setColor(7);
         cout << " ]";
     }
 
@@ -424,3 +432,21 @@ void showGameOver() {
     while (c != 'q' && c != 'Q')
         c = getch();
  }
+
+ void setColor(int color) {
+    SetConsoleTextAttribute(GetStdHandle(STD_OUTPUT_HANDLE), color);
+}
+
+int getBlockColor(char blockChar) {
+    switch (blockChar) {
+        case 'I': return 11; // Xanh Cyan
+        case 'O': return 14; // Vang
+        case 'T': return 13; // Tim
+        case 'S': return 10; // Xanh la
+        case 'Z': return 12; // Do
+        case 'J': return 9;  // Xanh lam
+        case 'L': return 6;  // Cam/Nau vang
+        case '#': return 8;  // Xam (tuong bao)
+        default:  return 7;  // Trang mac dinh
+    }
+}
