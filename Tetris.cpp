@@ -105,7 +105,7 @@ int main()
         block2Board();
         draw();
         drawUI();
-        _sleep(dropSpeed);
+        Sleep(dropSpeed);
         }
     return 0;
 }
@@ -120,7 +120,7 @@ bool canMove(int dx, int dy){
             if (blocks[b][i][j] != ' ') {
                 int xt = x + j + dx;
                 int yt = y + i + dy;
-                if (xt < 1 || xt >= W-1 || yt >= H-1 ) return false;
+                if (xt < 1 || xt >= W - 1 || yt < 1 || yt >= H - 1) return false;
                 if (board[yt][xt] != ' ') return false;
             }
     return true;
@@ -183,7 +183,7 @@ void removeLine(){
             i++;
             draw();
             drawUI();
-            _sleep(200);
+            Sleep(200);
         }
     }
     if (linesCount > 0) {
